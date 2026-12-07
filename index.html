@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid Rescale for GIMP 3: content-aware resizing (seam carving)</title>
+<meta name="description" content="The GIMP 3 port of Carlo Baldassi's Liquid Rescale plug-in: seam carving with preservation, discard and rigidity masks, built on liblqr.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Liquid Rescale for GIMP 3">
+<meta property="og:description" content="Content-aware resizing for GIMP 3: the faithful port of Carlo Baldassi's Liquid Rescale plug-in, by sandbranch.">
+<meta property="og:url" content="https://sandbranch.github.io/gimp-lqr/">
+<meta property="og:image" content="https://sandbranch.github.io/gimp-lqr/img/dialog-discard.png">
+<meta name="theme-color" content="#707080">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="band">
+  <span>sandbranch GIMP plug-ins</span>
+  <span><a href="https://github.com/sandbranch/gimp-lqr">Repository</a> &middot; <a href="https://github.com/sandbranch/gimp-lqr/issues">Issues</a></span>
+</div>
+
+<header class="site">
+  <div class="titles">
+    <h1><a href="./">Liquid Rescale GIMP plug-in</a></h1>
+    <p class="sub">content-aware resizing for GIMP 3</p>
+  </div>
+  <!-- a few seams, coloured first to last as the plug-in draws its seam maps -->
+  <svg class="seam" viewBox="0 0 1000 22" preserveAspectRatio="none" aria-hidden="true">
+    <g fill="none" stroke-width="1.6">
+      <polyline stroke="#e8c800" points="0,4 60,5 120,3 180,6 240,4 300,7 360,5 420,8 480,6 540,4 600,6 660,3 720,5 780,4 840,7 900,5 960,6 1000,4"/>
+      <polyline stroke="#e08a00" points="0,8 60,9 120,7 180,10 240,9 300,11 360,9 420,12 480,10 540,8 600,10 660,8 720,9 780,8 840,11 900,9 960,10 1000,8"/>
+      <polyline stroke="#c44a00" points="0,12 60,13 120,11 180,14 240,13 300,15 360,13 420,15 480,14 540,12 600,14 660,12 720,13 780,12 840,15 900,13 960,14 1000,12"/>
+      <polyline stroke="#8a1a00" points="0,16 60,17 120,15 180,18 240,17 300,18 360,16 420,19 480,17 540,16 600,18 660,16 720,17 780,16 840,18 900,17 960,18 1000,16"/>
+      <polyline stroke="#4a0000" points="0,20 60,20 120,19 180,21 240,20 300,21 360,20 420,21 480,20 540,19 600,21 660,20 720,20 780,19 840,21 900,20 960,21 1000,20"/>
+    </g>
+  </svg>
+</header>
+
+<div class="wrap">
+
+<nav class="side" aria-label="Site">
+  <div class="grp">
+    <h3>Main</h3>
+    <ul>
+      <li><a href="#welcome">Welcome</a></li>
+      <li><a href="#get">Download</a></li>
+      <li><a href="#examples">Screenshots</a></li>
+    </ul>
+  </div>
+  <div class="grp">
+    <h3>Docs</h3>
+    <ul>
+      <li><a href="#using">Using it</a></li>
+      <li><a href="#requirements">Requirements</a></li>
+      <li><a href="#tests">Tests</a></li>
+    </ul>
+  </div>
+  <div class="grp">
+    <h3>About</h3>
+    <ul>
+      <li><a href="#contributors">Contributors</a></li>
+      <li><a href="#license">License</a></li>
+    </ul>
+  </div>
+  <div class="grp">
+    <h3>Links</h3>
+    <ul>
+      <li><a href="https://github.com/sandbranch/gimp-lqr">This port on GitHub</a></li>
+      <li><a href="https://github.com/sandbranch/gimp-lqr/issues">Report a bug</a></li>
+      <li><a href="https://liquidrescale.wikidot.com/">The original site</a></li>
+      <li><a href="https://github.com/carlobaldassi/liblqr">LqR library</a></li>
+      <li><a href="https://sandbranch.github.io/gimp-lqr-tng/">Liquid Rescale TNG</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+
+<h2 class="page-title" id="welcome">Welcome</h2>
+
+<div class="welcome">
+  <div>
+    <p class="port-note"><strong>This is the sandbranch GIMP 3 port</strong> of
+    <a href="https://liquidrescale.wikidot.com/">Liquid Rescale</a>, the GIMP plug-in
+    written by <strong>Carlo Baldassi</strong>
+    (<a href="https://github.com/carlobaldassi/gimp-lqr-plugin">carlobaldassi/gimp-lqr-plugin</a>).
+    The plug-in is his; this branch carries it over to GIMP 3.</p>
+
+    <p>Liquid Rescale is a free, open source frontend to the
+    <a href="https://github.com/carlobaldassi/liblqr">Liquid Rescale Library</a> (liblqr),
+    which implements the <em>Seam Carving</em> algorithm described in the paper
+    <a href="https://faculty.idc.ac.il/arik/SCWeb/imret/imret.pdf">&ldquo;Seam Carving for Content-Aware Image Resizing&rdquo;</a>
+    by Shai Avidan and Ariel Shamir.</p>
+
+    <p>It resizes pictures non uniformly while preserving their features,
+    that is, without distorting the important parts. You can mark by hand
+    what to keep and what to throw away, remove parts of a picture in a
+    consistent way, and since version 0.6 scale interactively.</p>
+
+    <p>This is the faithful port: the same dialog, the same mask layers
+    painted on the canvas, the same options. After installing, you find it
+    under <em>Layer &gt; Liquid rescale&hellip;</em>, and as
+    <code>plug-in-lqr</code> in the procedure browser.</p>
+
+    <div class="bigbuttons">
+      <a href="#examples">Screenshots</a>
+      <a class="dl" href="#get">Download</a>
+    </div>
+  </div>
+
+  <aside class="news" aria-label="History">
+    <h3>History</h3>
+    <ol>
+      <li><span class="t">Ported to GIMP 3 by sandbranch</span> with a meson build, liblqr built in when the system lacks it, and 16-bit and floating point layers kept at their precision<span class="d">Sep 2026</span></li>
+      <li><span class="t">First GIMP 3 port</span> by Timo Stolz, proposed upstream as <a href="https://github.com/carlobaldassi/gimp-lqr-plugin/pull/18">pull request #18</a><span class="d">Feb 2026</span></li>
+      <li><span class="t">Code hosting moved to GitHub</span><span class="d">1 Jul 2014</span></li>
+      <li><span class="t">Version 0.7.2</span> removes some warnings; GIMP 2.8 or newer<span class="d">5 Aug 2013</span></li>
+      <li><span class="t">Version 0.7.1</span> fixes a bug under Windows<span class="d">6 Jun 2010</span></li>
+      <li><span class="t">Version 0.7.0</span> output to a new image, luma energy functions, edit buttons for the mask layers<span class="d">24 May 2010</span></li>
+      <li><span class="t">Version 0.6.0</span> interactive mode, scaling beyond 200%, batch scripts<span class="d">Feb 2009</span></li>
+      <li><span class="t">Version 0.5.0</span> faster engine, rigidity masks<span class="d">Oct 2008</span></li>
+      <li><span class="t">On the GIMP Plugin Registry</span><span class="d">13 Jan 2008</span></li>
+      <li><span class="t">Version 0.3.0</span> the notebook dialog, rigidity, seam output<span class="d">Oct 2007</span></li>
+    </ol>
+  </aside>
+</div>
+
+<h2 id="examples">Screenshots</h2>
+
+<p>The dialog in GIMP 3: the layer on the left, the masks, output and advanced
+settings in the tabs on the right. A red figure has been painted on a discard
+mask, to carve it out of the bridge.</p>
+
+<figure>
+  <img src="img/dialog-discard.png" width="791" height="546"
+       alt="The Liquid Rescale dialog in GIMP 3, on the Feature masks tab, with Discard features checked and a red figure marked on a photo of a suspension bridge.">
+  <figcaption>Feature masks: preserve (green) and discard (red), each a layer you paint on.
+  Auto size: Width or Height sets the size that removes the red.</figcaption>
+</figure>
+
+<h3>Then and now</h3>
+<div class="pair">
+  <figure>
+    <h4>GIMP 2, 2010</h4>
+    <img src="img/dialog-2010.png" width="788" height="500" loading="lazy"
+         alt="The Liquid Rescale dialog in GIMP 2: a woman's profile covered by a green preservation mask, the width set to 140 percent.">
+  </figure>
+  <figure>
+    <h4>GIMP 3, the port</h4>
+    <img src="img/dialog-advanced.png" width="822" height="543" loading="lazy"
+         alt="The Liquid Rescale dialog in GIMP 3 on the Advanced tab: max transversal step, overall rigidity, rigidity mask, feature recognition, max enlargement per step and rescale order.">
+  </figure>
+</div>
+<p class="pair-note">Left, the manual's picture from version 0.7: the girl is
+protected with a preservation mask so that the width can go to 140%. Right, the
+Advanced tab of the port: seam control, rigidity and the rescale order.</p>
+
+<div class="pair">
+  <figure>
+    <h4>Output</h4>
+    <img src="img/dialog-output.png" width="814" height="565" loading="lazy"
+         alt="The Output tab: output target (selected layer, new layer, new image), resize image canvas, resize auxiliary layers, output the seams with two colour buttons, scale back to the original size.">
+  </figure>
+  <figure>
+    <h4>Interactive</h4>
+    <img src="img/dialog-interactive.png" width="423" height="327" loading="lazy"
+         alt="The small interactive dialog: width and height, and a Map column with information about orientation, reference size, range and the next step.">
+  </figure>
+</div>
+<p class="pair-note">The seam colours on the Output tab run from yellow to dark
+red, the same seams as the lines under this page's title.</p>
+
+<h2 id="using">Using it</h2>
+
+<p>From the plug-in's own manual, in short:</p>
+<dl class="opts">
+  <dt>Select new width and height</dt>
+  <dd>The final size. Rescale in one direction at a time when you can; with both,
+  the width goes first unless the Advanced tab says otherwise.</dd>
+  <dt>Feature preservation mask</dt>
+  <dd>Press <em>New</em>: a transparent layer at 50% opacity is made, the colour
+  is set to green and a small dialog stays on top. Paint over what must keep its
+  shape, then press OK.</dd>
+  <dt>Feature discard mask</dt>
+  <dd>The same in red, for what should go. Removing only works when shrinking.</dd>
+  <dt>Rigidity mask</dt>
+  <dd>On the Advanced tab: where the seams should bend less.</dd>
+  <dt>Interactive</dt>
+  <dd>After the first carving, change the size in real time.</dd>
+</dl>
+<p>The full manual comes with the plug-in (English, Italian, Russian and Spanish)
+and opens from its <em>Help</em> button.</p>
+
+<h2 id="get">Download</h2>
+
+<p><strong>There is no release of this port yet; one is coming.</strong> Until
+then, build it from source. You need the native GIMP 3 and its development files,
+plus meson and ninja. On Debian and Ubuntu:</p>
+<pre>sudo apt install gimp libgimp-3.0-dev meson ninja-build</pre>
+
+<p>Then build and install into your GIMP profile:</p>
+<pre>git clone https://github.com/sandbranch/gimp-lqr
+cd gimp-lqr
+meson setup build -Dgimp_plugindir=$HOME/.config/GIMP/3.2/plug-ins/gimp-lqr-plugin
+ninja -C build install</pre>
+<p>3.2 is the profile folder of GIMP 3.2; GIMP 3.0 uses 3.0. Without
+<code>-Dgimp_plugindir</code> the plug-in goes to the plug-in folder of the GIMP
+that pkg-config finds. liblqr is taken from the system if it has it
+(<code>pkg-config lqr-1</code>), otherwise it is downloaded and built into the
+plug-in (<code>-Dbundled_liblqr=enabled</code> forces that). The translations and
+the manual are installed next to the plug-in.</p>
+
+<h3 id="requirements">Requirements</h3>
+<ul>
+  <li>GIMP 3.0 or newer, the native build (for GIMP 2, use the
+  <a href="https://github.com/carlobaldassi/gimp-lqr-plugin">original releases</a>)</li>
+  <li>meson, ninja and a C compiler to build it</li>
+  <li>liblqr 0.4.0 or newer, or nothing: it is built in when missing</li>
+</ul>
+
+<h3 id="tests">Tests</h3>
+<pre>tests/run.sh          # or tests/run.sh --asan</pre>
+<p>This builds the plug-in into <code>tests/output</code> and tests it in the
+native GIMP without a window, with a throwaway GIMP profile, so your own profile
+and plug-ins are not touched. It prints PASS or FAIL for each case.</p>
+
+<div class="sibling">
+  <span class="stripes" aria-hidden="true"></span>
+  <strong>A sibling: <a href="https://sandbranch.github.io/gimp-lqr-tng/">Liquid Rescale TNG</a>.</strong>
+  A new plug-in after this one, where you paint keep, remove and straight
+  right in its dialog and watch a live preview of the result.
+</div>
+
+<h2 id="contributors">Contributors</h2>
+<table class="people">
+  <tr><th>Plug-in and liblqr</th><td><a href="https://github.com/carlobaldassi">Carlo Baldassi</a></td></tr>
+  <tr><th>Interface concept</th><td>Carlo Baldassi, Alexandre Prokoudine</td></tr>
+  <tr><th>First GIMP 3 port</th><td><a href="https://github.com/TimoStolz">Timo Stolz</a>, with fixes by <a href="https://github.com/tolland">Tom Hodder</a></td></tr>
+  <tr><th>This port</th><td><a href="https://github.com/sandbranch">sandbranch</a></td></tr>
+  <tr><th>Translations</th><td>the translators credited on the
+  <a href="https://liquidrescale.wikidot.com/en:contributors">original site</a></td></tr>
+  <tr><th>Algorithm</th><td>Shai Avidan and Ariel Shamir, <a href="https://faculty.idc.ac.il/arik/SCWeb/imret/imret.pdf">Seam Carving for Content-Aware Image Resizing</a></td></tr>
+</table>
+<p>The original site, <a href="https://liquidrescale.wikidot.com/">liquidrescale.wikidot.com</a>,
+still has the examples, video tutorials and forum of the GIMP 2 versions. This
+page borrows its look, in gratitude.</p>
+
+<h2 id="license">License</h2>
+<p>GNU General Public License, version 2 or later (see <code>COPYING</code>).
+liblqr is under the LGPL version 3 or later.</p>
+
+</main>
+</div>
+
+<footer class="site">
+  <a href="https://github.com/sandbranch/gimp-lqr">github.com/sandbranch/gimp-lqr</a>
+  &middot; <a href="https://github.com/sandbranch/gimp-lqr/issues">issues</a>
+  &middot; after the original by Carlo Baldassi
+</footer>
+
+</body>
+</html>
