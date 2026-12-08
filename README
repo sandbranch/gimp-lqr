@@ -16,6 +16,13 @@ with the parts to keep, remove and keep straight painted right in its
 dialog, and a live preview, is Liquid Rescale TNG:
 https://github.com/sandbranch/gimp-lqr-tng
 
+Download: lqr-gimp3-0.8.0, for Linux x86_64 and the native GIMP 3.2 (not the
+Flatpak or Snap), at
+https://github.com/sandbranch/gimp-lqr/releases/tag/lqr-gimp3-0.8.0
+Extract it into your home folder (tar -xzf lqr-gimp3-0.8.0-linux-x86_64.tar.gz -C ~)
+and restart GIMP. This is not a release by the original author. On other
+systems, build from source as below.
+
 Building and installing (GIMP 3)
 --------------------------------
 
