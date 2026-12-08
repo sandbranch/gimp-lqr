@@ -197,8 +197,19 @@ and opens from its <em>Help</em> button.</p>
 
 <h2 id="get">Download</h2>
 
-<p><strong>There is no release of this port yet; one is coming.</strong> Until
-then, build it from source. You need the native GIMP 3 and its development files,
+<p><b>Download <a href="https://github.com/sandbranch/gimp-lqr/releases/download/lqr-gimp3-0.8.0/lqr-gimp3-0.8.0-linux-x86_64.tar.gz">lqr-gimp3-0.8.0-linux-x86_64.tar.gz</a></b>
+  (Linux x86_64, liblqr built in, with the manual and translations;
+  <a href="https://github.com/sandbranch/gimp-lqr/releases/download/lqr-gimp3-0.8.0/SHA256SUMS">SHA256SUMS</a>,
+  <a href="https://github.com/sandbranch/gimp-lqr/releases/tag/lqr-gimp3-0.8.0">release notes</a>).
+  Extract it into your home folder and restart GIMP:</p>
+<pre><code>tar -xzf lqr-gimp3-0.8.0-linux-x86_64.tar.gz -C ~</code></pre>
+<p>It was built on Ubuntu 26.04.1 LTS against GIMP 3.2.8 and GEGL
+  0.4.72, for the native GIMP (not the Flatpak or Snap), and checked only
+  there. This is not a release by the original author: the name says it is
+  the GIMP 3 port. On other systems, build it from source as below.</p>
+
+<h3>From source</h3>
+<p>You need the native GIMP 3 and its development files,
 plus meson and ninja. On Debian and Ubuntu:</p>
 <pre>sudo apt install gimp libgimp-3.0-dev meson ninja-build</pre>
 
