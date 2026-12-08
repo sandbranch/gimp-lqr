@@ -1,5 +1,5 @@
 project('gimp-lqr-plugin', 'c',
-  version : '0.8.0git',
+  version : '0.8.0',
   license : 'GPL-2.0-or-later',
   meson_version : '>= 0.51.0',
   default_options : [
